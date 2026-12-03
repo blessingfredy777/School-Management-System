@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+</head>
+
+<body>
+
+<h1>Welcome to Dashboard</h1>
+
+<h2>
+    Hello,
+    <span th:text="${studentName}"></span>
+</h2>
+
+<p>
+    Email:
+    <span th:text="${studentEmail}"></span>
+</p>
+
+<form th:action="@{/logout}" method="post">
+
+    <button type="submit">Logout</button>
+
+</form>
+
+</body>
+</html>

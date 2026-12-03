@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration</title>
+</head>
+<body>
+
+<form th:action="@{/send}"
+      th:object="${student}"
+      method="post"
+      enctype="multipart/form-data">
+
+    First Name:
+    <input type="text" th:field="*{firstName}"><br><br>
+
+    Last Name:
+    <input type="text" th:field="*{lastName}"><br><br>
+
+    Email:
+    <input type="email" th:field="*{email}"><br><br>
+
+    Create Password:
+    <input type="password" th:field="*{password}" minlength="8"><br><br>
+
+    Gender:
+    <input type="radio" value="male" th:field="*{gender}">Male
+    <input type="radio" value="female" th:field="*{gender}">Female
+    <br><br>
+
+    Courses:
+    <select th:field="*{course}">
+        <option value="">-- Select Course --</option>
+        <option th:each="c : ${course}"
+                th:value="${c.co_name}"
+                th:text="${c.co_name}">
+        </option>
+    </select>
+    <br><br>
+
+    Student Photo:
+    <input type="file" name="image" accept="image/*">
+    <br><br>
+
+    <input type="submit" value="Register">
+
+</form>
+
+</body>
+</html>
