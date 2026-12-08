@@ -4,9 +4,11 @@ import com.school.model.Course;
 import com.school.model.Student;
 import com.school.service.SchoolService;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +16,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.IOException;
 
 import java.nio.file.Files;
@@ -39,43 +44,67 @@ public class SchoolController {
 
     @PostMapping("/send")
     public String saveUser(
-            @ModelAttribute Student student,
-            @RequestParam("image") MultipartFile image) throws IOException {
+            @Valid @ModelAttribute("student") Student student,
+            BindingResult binding,
+            @RequestParam(value = "image", required = false) MultipartFile image,
+            Model model) throws IOException {
 
-        if (!image.isEmpty()) {
-
-            // Create uploads folder
-            Path uploadPath = Paths.get("uploads").toAbsolutePath();
-
-            Files.createDirectories(uploadPath);
-
-            // Get original file name
-            String originalName = image.getOriginalFilename();
-
-            // Get extension
-            String extension = "";
-
-            if (originalName != null && originalName.contains(".")) {
-                extension = originalName.substring(originalName.lastIndexOf("."));
+        String extension = null;
+        if (image == null || image.isEmpty()) {
+            binding.rejectValue("imagePath", "image.required", "Image is required");
+        } else {
+            extension = photoExtension(image);
+            if (extension == null) {
+                binding.rejectValue("imagePath", "image.invalid", "Choose a valid JPEG or PNG photo up to 4096 × 4096 pixels");
             }
-
-            // Generate unique file name
-            String fileName = UUID.randomUUID() + extension;
-
-            // Save image inside uploads folder
-            Path filePath = uploadPath.resolve(fileName);
-
-            Files.copy(image.getInputStream(), filePath,
-                    StandardCopyOption.REPLACE_EXISTING);
-
-            // Store image path in database
-            student.setImagePath("/uploads/" + fileName);
+        }
+        List<Course> courses = service.findAll();
+        if (!binding.hasFieldErrors("course") && courses.stream()
+                .noneMatch(course -> student.getCourse().equals(course.getCo_name()))) {
+            binding.rejectValue("course", "course.unavailable", "Select an available course");
         }
 
-        // Save student details
-        service.saveUser(student);
+        if (binding.hasErrors()) {
+            model.addAttribute("course", courses);
+            return "school_form";
+        }
 
+        Path uploadPath = Paths.get("uploads").toAbsolutePath();
+        Files.createDirectories(uploadPath);
+
+        String fileName = UUID.randomUUID() + extension;
+        try (var input = image.getInputStream()) {
+            Files.copy(input, uploadPath.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+        }
+        student.setImagePath("/uploads/" + fileName);
+        service.saveUser(student);
         return "redirect:/list";
+    }
+
+    private String photoExtension(MultipartFile image) {
+        try (var stream = image.getInputStream(); var input = new MemoryCacheImageInputStream(stream)) {
+            var readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) {
+                return null;
+            }
+            ImageReader reader = readers.next();
+            try {
+                String extension = switch (reader.getFormatName()) {
+                    case "JPEG" -> ".jpg";
+                    case "png" -> ".png";
+                    default -> null;
+                };
+                reader.setInput(input);
+                if (extension == null || reader.getWidth(0) > 4096 || reader.getHeight(0) > 4096) {
+                    return null;
+                }
+                return reader.read(0) == null ? null : extension;
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     @GetMapping("/addcourse")

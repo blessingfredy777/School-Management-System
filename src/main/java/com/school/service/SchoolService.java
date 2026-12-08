@@ -7,7 +7,6 @@ import com.school.repository.SchoolRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.lang.ScopedValue;
 import java.util.List;
 import java.util.Optional;
 

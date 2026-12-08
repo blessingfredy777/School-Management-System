@@ -5,26 +5,32 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Student {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    @NotNull(message = "This field cannot be empty")
+    @NotBlank(message = "This field cannot be empty")
+    @Size(max = 255, message = "First name must be 255 characters or fewer")
     private String firstName;
+    @Size(max = 255, message = "Last name must be 255 characters or fewer")
     private String lastName;
+    @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
+    @Size(max = 254, message = "Email must be 254 characters or fewer")
     private String email;
+    @Pattern(regexp = "male|female", message = "Select one of the gender options shown")
     private String gender;
-    @NotEmpty(message = "Select at least one course")
+    @NotBlank(message = "Select a course")
     private String course;
-    @Pattern(regexp = "^.{8,}$", message = "Password must be at least 8 characters long")
+    @NotNull(message = "Password is required")
+    @Pattern(regexp = "(?=.*\\S).{8,255}", message = "Use 8–255 characters, including at least one non-space character")
     private String password;
-    @NotNull(message = "Image is required")
     private String imagePath;
 
     public int getId() {
