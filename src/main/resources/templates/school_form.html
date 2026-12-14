@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Registration</title>
+    <style>
+        .error{
+        color:red;
+        font-style:italic;
+    </style>
 </head>
 <body>
 
@@ -13,15 +18,20 @@
 
     First Name:
     <input type="text" th:field="*{firstName}"><br><br>
+    <span class="error" th:if="${#fields.hasErrors('firstName')}"th:error="*(firstName)"></span>
 
     Last Name:
     <input type="text" th:field="*{lastName}"><br><br>
 
     Email:
     <input type="email" th:field="*{email}"><br><br>
+    <span class="error" th:if="${#fields.hasErrors('email')}"th:error="*(email)"></span>
+
 
     Create Password:
     <input type="password" th:field="*{password}" minlength="8"><br><br>
+    <span class="error" th:if="${#fields.hasErrors('password')}"th:error="*(password)"></span>
+
 
     Gender:
     <input type="radio" value="male" th:field="*{gender}">Male
@@ -37,6 +47,8 @@
         </option>
     </select>
     <br><br>
+    <span class="error" th:if="${#fields.hasErrors('course')}"th:error="*(course)"></span>
+
 
     Student Photo:
     <input type="file" name="image" accept="image/*">

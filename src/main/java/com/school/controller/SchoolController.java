@@ -4,9 +4,11 @@ import com.school.model.Course;
 import com.school.model.Student;
 import com.school.service.SchoolService;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,8 +41,9 @@ public class SchoolController {
 
     @PostMapping("/send")
     public String saveUser(
-            @ModelAttribute Student student,
-            @RequestParam("image") MultipartFile image) throws IOException {
+            @Valid @ModelAttribute Student student,
+            @RequestParam("image") MultipartFile image ,
+            BindingResult binding )throws IOException {
 
         if (!image.isEmpty()) {
 
@@ -71,11 +74,15 @@ public class SchoolController {
             // Store image path in database
             student.setImagePath("/uploads/" + fileName);
         }
+        if (binding.hasErrors()){
+            return "school_form";
+        }else {
 
-        // Save student details
-        service.saveUser(student);
+            // Save student details
+            service.saveUser(student);
 
-        return "redirect:/list";
+            return "redirect:/list";
+        }
     }
 
     @GetMapping("/addcourse")
