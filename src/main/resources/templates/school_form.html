@@ -2,13 +2,6 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<<<<<<< HEAD
-    <title>Registration</title>
-    <style>
-        .error{
-        color:red;
-        font-style:italic;
-=======
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student Registration</title>
 
@@ -60,7 +53,6 @@
         }
         button:hover { background: #104d40; }
         @media (max-width: 36rem) { form { grid-template-columns: minmax(0, 1fr); } }
->>>>>>> 136a9d08764c4a547a55201c611bdf5851fff256
     </style>
 </head>
 
@@ -77,15 +69,9 @@
       enctype="multipart/form-data"
       novalidate>
 
-<<<<<<< HEAD
-    First Name:
-    <input type="text" th:field="*{firstName}"><br><br>
-    <span class="error" th:if="${#fields.hasErrors('firstName')}"th:error="*(firstName)"></span>
-=======
     <p class="notice wide" role="alert" th:if="${#fields.hasAnyErrors()}">
         Review the highlighted fields, then re-enter your password and select your photo again.
     </p>
->>>>>>> 136a9d08764c4a547a55201c611bdf5851fff256
 
     <div class="field">
         <label for="firstName">First Name</label>
@@ -95,17 +81,6 @@
         <span id="firstName-error" class="error" th:errors="*{firstName}"></span>
     </div>
 
-<<<<<<< HEAD
-    Email:
-    <input type="email" th:field="*{email}"><br><br>
-    <span class="error" th:if="${#fields.hasErrors('email')}"th:error="*(email)"></span>
-
-
-    Create Password:
-    <input type="password" th:field="*{password}" minlength="8"><br><br>
-    <span class="error" th:if="${#fields.hasErrors('password')}"th:error="*(password)"></span>
-
-=======
     <div class="field">
         <label for="lastName">Last Name <small>(optional)</small></label>
         <input type="text" th:field="*{lastName}" autocomplete="family-name"
@@ -121,7 +96,6 @@
                th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby=${#fields.hasErrors('email') ? 'email-error' : null}">
         <span id="email-error" class="error" th:errors="*{email}"></span>
     </div>
->>>>>>> 136a9d08764c4a547a55201c611bdf5851fff256
 
     <div class="field">
         <label for="password">Create Password</label>
@@ -132,19 +106,6 @@
         <span id="password-error" class="error" th:errors="*{password}"></span>
     </div>
 
-<<<<<<< HEAD
-    Courses:
-    <select th:field="*{course}">
-        <option value="">-- Select Course --</option>
-        <option th:each="c : ${course}"
-                th:value="${c.co_name}"
-                th:text="${c.co_name}">
-        </option>
-    </select>
-    <br><br>
-    <span class="error" th:if="${#fields.hasErrors('course')}"th:error="*(course)"></span>
-
-=======
     <fieldset class="field wide"
               th:attr="aria-describedby=${#fields.hasErrors('gender') ? 'gender-error' : null}">
         <legend>Gender <small>(optional)</small></legend>
@@ -152,7 +113,6 @@
         <label><input type="radio" value="female" th:field="*{gender}"> Female</label>
         <span id="gender-error" class="error" th:errors="*{gender}"></span>
     </fieldset>
->>>>>>> 136a9d08764c4a547a55201c611bdf5851fff256
 
     <div class="field">
         <label for="course">Course</label>

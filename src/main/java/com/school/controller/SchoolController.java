@@ -44,16 +44,10 @@ public class SchoolController {
 
     @PostMapping("/send")
     public String saveUser(
-<<<<<<< HEAD
-            @Valid @ModelAttribute Student student,
-            @RequestParam("image") MultipartFile image ,
-            BindingResult binding )throws IOException {
-=======
             @Valid @ModelAttribute("student") Student student,
             BindingResult binding,
             @RequestParam(value = "image", required = false) MultipartFile image,
             Model model) throws IOException {
->>>>>>> 136a9d08764c4a547a55201c611bdf5851fff256
 
         String extension = null;
         if (image == null || image.isEmpty()) {
@@ -69,17 +63,6 @@ public class SchoolController {
                 .noneMatch(course -> student.getCourse().equals(course.getCo_name()))) {
             binding.rejectValue("course", "course.unavailable", "Select an available course");
         }
-        if (binding.hasErrors()){
-            return "school_form";
-        }else {
-
-<<<<<<< HEAD
-            // Save student details
-            service.saveUser(student);
-
-            return "redirect:/list";
-        }
-=======
         if (binding.hasErrors()) {
             model.addAttribute("course", courses);
             return "school_form";
@@ -95,7 +78,6 @@ public class SchoolController {
         student.setImagePath("/uploads/" + fileName);
         service.saveUser(student);
         return "redirect:/list";
->>>>>>> 136a9d08764c4a547a55201c611bdf5851fff256
     }
 
     private String photoExtension(MultipartFile image) {

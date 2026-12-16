@@ -27,6 +27,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -52,7 +54,7 @@ class RegistrationValidationTests {
 
     @Test
     void invalidNameEmailAndPasswordReturnInlineErrorsAndPreserveCourses() throws Exception {
-        mvc.perform(multipart("/send")
+        mvc.perform(multipart("/send").with(user("punnya")).with(csrf())
                         .file(photo())
                         .param("firstName", " ")
                         .param("email", "invalid-email")
@@ -79,7 +81,7 @@ class RegistrationValidationTests {
 
     @Test
     void missingPhotoReturnsFieldError() throws Exception {
-        mvc.perform(multipart("/send")
+        mvc.perform(multipart("/send").with(user("punnya")).with(csrf())
                         .param("firstName", "Sam")
                         .param("email", "student@example.com")
                         .param("password", "password123")
@@ -95,7 +97,7 @@ class RegistrationValidationTests {
 
     @Test
     void omittedCredentialsAndBlankCourseReturnFieldErrors() throws Exception {
-        mvc.perform(multipart("/send").file(photo())
+        mvc.perform(multipart("/send").with(user("punnya")).with(csrf()).file(photo())
                         .param("firstName", "Sam")
                         .param("course", " "))
                 .andExpect(status().isOk())
@@ -107,7 +109,7 @@ class RegistrationValidationTests {
 
     @Test
     void invalidDetailsAndFakePhotoReturnFieldErrors() throws Exception {
-        mvc.perform(multipart("/send")
+        mvc.perform(multipart("/send").with(user("punnya")).with(csrf())
                         .file(new MockMultipartFile("image", "photo.png", "image/png", new byte[]{1}))
                         .param("firstName", "Sam")
                         .param("lastName", "a".repeat(256))
@@ -125,7 +127,7 @@ class RegistrationValidationTests {
 
     @Test
     void validRegistrationStoresPhotoAndRedirects() throws Exception {
-        mvc.perform(multipart("/send").file(photo())
+        mvc.perform(multipart("/send").with(user("punnya")).with(csrf()).file(photo())
                         .param("firstName", "Sam")
                         .param("email", "student@example.com")
                         .param("password", "password123")
