@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="brand" th:fragment="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#10685f"/>
+        <path fill="#fff" d="M5 15l15-7 15 7-15 7zM11 20l9 4 9-4v7q-9 6-18 0z"/>
+        <path stroke="#fff" stroke-width="2" d="M33 16v10"/>
+    </svg>
+    School Portal
+</div>
+<header th:fragment="bar(mode)">
+    <nav aria-label="Main navigation">
+        <div th:replace="~{layout :: brand}"></div>
+        <a th:if="${mode == 'admin'}" th:href="@{/list}">Students</a>
+        <a th:if="${mode == 'guest'}" th:href="@{/login}">Sign in</a>
+        <form th:unless="${mode == 'guest'}" th:action="@{/logout}" method="post">
+            <button class="secondary">Sign out</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

@@ -1,0 +1,109 @@
+:root {
+    --ink: #152f40;
+    --muted: #546879;
+    --teal: #10685f;
+    --line: #dbe4e6;
+    --wash: #e6f4f0;
+    font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: #f3f7f7;
+}
+* {box-sizing: border-box}
+body, h1, h2, p, dl, dd, fieldset {margin: 0}
+body {min-height: 100vh}
+h1 {font-size: clamp(1.95rem,4vw,2.6rem); line-height: 1.15; letter-spacing: -.045em; margin: 14px 0 10px; overflow-wrap: anywhere}
+h2 {font-size: 1.28rem; letter-spacing: -.025em}
+p, dt, small {color: var(--muted)}
+a {color: var(--teal); text-decoration: none; font-weight: 600}
+a:hover {text-decoration: underline}
+header {background: white; border-bottom: 1px solid var(--line)}
+nav, main {width: min(1140px,92%); margin: auto}
+nav, .brand, .actions, .person, .photo, .toolbar, .heading {display: flex; align-items: center; gap: 18px}
+nav {min-height: 76px; font-size: .93rem}
+.brand {gap: 10px; font-weight: 750; font-size: 1.22rem; letter-spacing: -.04em; margin-right: auto}
+main {padding: clamp(28px,5vw,68px) 0}
+.narrow {max-width: 790px}
+.profile {max-width: 920px}
+.panel {border-radius: 20px; background: white; box-shadow: 0 8px 30px #17384b08; border: 1px solid var(--line); overflow: hidden; margin-top: 26px}
+.grid, .details {padding: clamp(20px,4vw,38px)}
+.grid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px}
+.wide, .grid > button {grid-column: 1/-1}
+.grid > button {justify-self: end}
+.grid .actions {justify-content: flex-end; padding-top: 22px; border-top: 1px solid var(--line)}
+label, legend {display: block; font-size: .93rem; font-weight: 600}
+fieldset, legend {padding: 0; border: none; min-width: 0}
+fieldset label {display: inline-flex; align-items: center; margin: 12px 20px 0 0; gap: 7px; font-weight: 400}
+small, .error {display: block; margin-top: 6px; font-size: .83rem}
+label small, legend small {display: inline; font-weight: 400}
+input, select, button, textarea, .button {font: inherit; color: inherit; border-radius: 9px}
+input:not([type=radio]), select, textarea {display: block; width: 100%; min-width: 0; background: white; border: 1px solid #bacbce; margin-top: 7px; padding: 11px 13px; font-size: 1rem; font-weight: 400}
+textarea {resize: vertical}
+input[type=radio] {accent-color: var(--teal); width: 17px; height: 17px; margin: 0}
+input::file-selector-button {border: none; padding: 5px 10px; border-radius: 5px; background: var(--wash); color: var(--teal); cursor: pointer; margin-right: 12px}
+:focus-visible {outline: 3px solid #29988d; outline-offset: 3px}
+button, .button {padding: 12px 21px; border: none; color: white; background: var(--teal); font-weight: 600; cursor: pointer; text-align: center}
+button:hover, .button:hover {background: #084f49; text-decoration: none}
+.secondary, .danger {padding: 8px 14px; color: var(--ink); border: 1px solid var(--line); background: white}
+.secondary:hover {background: var(--wash)}
+.danger {color: #a12e34; border-color: #efd7d7}
+.danger:hover {background: #fff1ef}
+.notice, .success {font-size: .91rem; padding: 12px 16px; border-radius: 9px; background: var(--wash); color: var(--teal); margin-top: 16px}
+.notice {background: #fff1ee}
+.error, .notice {color: #a12e34}
+input.invalid, select.invalid {border-color: #bb3c43; background: #fffafa}
+.auth {min-height: 100vh; display: grid; align-items: center; max-width: 1060px}
+body:has(.auth) {background: radial-gradient(ellipse at top left,#d8ece8,transparent 70%),#f7f7f1}
+.login {display: grid; grid-template-columns: 48% 52%; margin: 0; box-shadow: 0 24px 70px #193a4717; border: none}
+.art {background: #cbe4da url("campus.svg") center / cover no-repeat}
+.welcome {padding: clamp(30px,5.3vw,72px)}
+.welcome h1 {margin-top: 46px}
+.welcome form {margin-top: 30px}
+.welcome label {margin-top: 19px}
+.welcome button {width: 100%; margin-top: 28px}
+.foot {margin-top: 24px; text-align: center; font-size: .94rem}
+.eyebrow {color: var(--teal); font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .14em}
+.heading, .toolbar {justify-content: space-between; flex-wrap: wrap}
+.heading h1 {margin: 5px 0 0}
+.toolbar {padding: 22px 26px}
+.toolbar input[type=search] {max-width: 320px; margin: 0}
+.count, .tag {display: inline-block; font-size: .84rem; font-weight: 600; border-radius: 14px; padding: 3px 11px; background: var(--wash); color: var(--teal); vertical-align: middle}
+.scroll {overflow-x: auto}
+table {border-collapse: collapse; width: 100%; font-size: .93rem; text-align: left}
+th, td {padding: 17px 23px; border-top: 1px solid var(--line); max-width: 300px; overflow-wrap: anywhere}
+th {background: #f6f9fa; font-size: .83rem; color: var(--muted); white-space: nowrap}
+tr:hover {background: #f9fcfb}
+.person {gap: 12px; min-width: 145px}
+img {border-radius: 50%; object-fit: cover; width: 44px; height: 44px}
+.photo img {width: 72px; height: 72px}
+.photo label {min-width: 0; flex: 1}
+.gender {text-transform: capitalize}
+.empty {text-align: center; padding: 50px 20px}
+.hero {margin: 0; display: grid; grid-template-columns: 1fr 32%; background: #143f48; color: white}
+.hero > div:first-child {padding: clamp(26px,4vw,48px)}
+.hero p {color: #dcebea}
+.hero .eyebrow {color: #9ee3d0}
+.hero .art {background-position: center 65%}
+dl {display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 24px; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 22px}
+dt {font-size: .88rem}
+dd {font-weight: 600; overflow-wrap: anywhere; margin-top: 6px}
+@media(max-width:760px) {
+    .grid, .login, .hero, dl {grid-template-columns: minmax(0,1fr)}
+    .art {height: 145px; background-position: center 58%}
+    .hero .art {grid-row: 1}
+    .welcome {padding: 26px}
+    .welcome h1 {margin-top: 24px}
+    .auth {max-width: 480px; padding: 20px 0}
+    nav {min-height: 66px; gap: 12px; font-size: .85rem}
+    .brand {font-size: 1rem; gap: 6px}
+    .brand svg {width: 30px}
+    .secondary {padding: 7px 10px}
+    .grid > button, .toolbar input[type=search] {width: 100%; max-width: none}
+    .toolbar, th, td {padding: 16px}
+    .photo {align-items: start; flex-direction: column}
+    .photo label {width: 100%}
+    .heading {gap: 14px}
+}
+@media(max-width:360px) {
+    nav {flex-wrap: wrap; padding: 10px 0}
+    .welcome {padding: 18px}
+}
