@@ -2,35 +2,32 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Login Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · School Portal</title>
+    <link rel="stylesheet" th:href="@{/portal/styles.css}">
 </head>
 <body>
 
-<h2>Student Login</h2>
-
-<form th:action="@{/login}" method="post">
-
-    Email:
-    <input type="email"
-           name="email"
-           placeholder="Enter your email"
-           required>
-
-    <br><br>
-
-    Password:
-    <input type="password"
-           name="password"
-           placeholder="Enter your password"
-           required>
-
-    <br><br>
-
-    <button type="submit">Login</button>
-
-</form>
-
-<p th:if="${error}" th:text="${error}" style="color:red;"></p>
-
+<main class="auth">
+<section class="panel login">
+    <div class="art" aria-hidden="true"></div>
+    <div class="welcome">
+        <div th:replace="~{layout :: brand}"></div>
+        <h1>Welcome back</h1>
+        <p>Sign in to your account to continue.</p>
+        <p class="notice" th:if="${param.error}" role="alert">Incorrect email, username or password. Please try again.</p>
+        <p class="success" th:if="${param.registered}">Registration complete. You can now sign in.</p>
+        <p class="success" th:if="${param.logout}">You’ve signed out.</p>
+        <form th:action="@{/login}" method="post">
+            <label for="login">Email or username</label>
+            <input id="login" name="email" autocomplete="username" autocapitalize="none" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="submit">Sign in</button>
+        </form>
+        <p class="foot">New here? <a th:href="@{/}">Create an account</a></p>
+    </div>
+</section>
+</main>
 </body>
 </html>

@@ -9,6 +9,8 @@ import java.util.Optional;
 @Repository
 public interface SchoolRepository extends CrudRepository<Student, Integer> {
 
-    Optional<Student> findByEmailAndPassword(String email, String password);
+    Optional<Student> findByEmailIgnoreCase(String email);
+
+    java.util.List<Student> findByPasswordHashedFalse();
 
 }

@@ -10,10 +10,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
@@ -49,6 +45,12 @@ public class SchoolController {
             @RequestParam(value = "image", required = false) MultipartFile image,
             Model model) throws IOException {
 
+        if (!binding.hasFieldErrors("email") && service.findByEmail(student.getEmail()).isPresent()) {
+            binding.rejectValue("email", "email.taken", "This email is already registered");
+        }
+        if (student.getPassword() != null && student.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            binding.rejectValue("password", "password.length", "Password must fit within 72 UTF-8 bytes");
+        }
         String extension = null;
         if (image == null || image.isEmpty()) {
             binding.rejectValue("imagePath", "image.required", "Image is required");
@@ -77,7 +79,7 @@ public class SchoolController {
         }
         student.setImagePath("/uploads/" + fileName);
         service.saveUser(student);
-        return "redirect:/list";
+        return "redirect:/login?registered";
     }
 
     private String photoExtension(MultipartFile image) {
@@ -115,7 +117,7 @@ public class SchoolController {
     @PostMapping("/add")
     public String add(@ModelAttribute Course course) {
         service.addCourse(course);
-        return "redirect:/addcourse";
+        return "redirect:/addcourse?added";
     }
 
     @GetMapping("/list")
@@ -208,64 +210,16 @@ public class SchoolController {
         return "student_login";
     }
 
-    @PostMapping("/login")
-    public String login(@RequestParam String email, @RequestParam String password,
-                        HttpServletRequest request, Model model) {
-
-        // Authenticate student
-        Student student = service.authenticateStudent(email, password).orElse(null);
-
-        // Check credentials
-        if (student == null) {
-
-            model.addAttribute("error", "Invalid Email or Password");
-
-            return "student_login";
-        }
-
-        // Create session
-        HttpSession session = request.getSession();
-
-        // Change session ID after authentication
-        request.changeSessionId();
-
-        // Store student details in session
-        session.setAttribute("studentId", student.getId());
-
-        session.setAttribute("studentName",
-                student.getFirstName() + " " + student.getLastName());
-
-        session.setAttribute("studentEmail", student.getEmail());
-
-        return "redirect:/dashboard";
-    }
-
     @GetMapping("/dashboard")
-    public String dashboard(HttpSession session, Model model) {
-
-        // Check whether the student is logged in
-        if (session.getAttribute("studentId") == null) {
-
-            return "redirect:/login";
+    public String dashboard(java.security.Principal principal, Model model) {
+        Student student = service.getStudentById(Integer.parseInt(principal.getName())).orElse(null);
+        if (student == null) {
+            return "redirect:/login?error";
         }
-
-        model.addAttribute("studentName",
-                session.getAttribute("studentName"));
-
-        model.addAttribute("studentEmail",
-                session.getAttribute("studentEmail"));
-
+        model.addAttribute("studentName", student.getFirstName() + " " +
+                java.util.Objects.toString(student.getLastName(), ""));
+        model.addAttribute("studentEmail", student.getEmail());
+        model.addAttribute("studentCourse", student.getCourse());
         return "dashboard";
-    }
-
-    @PostMapping("/logout")
-    public String logout(
-            HttpSession session,
-            HttpServletResponse response) {
-
-        // Invalidate session
-        session.invalidate();
-        
-        return "redirect:/login";
     }
 }

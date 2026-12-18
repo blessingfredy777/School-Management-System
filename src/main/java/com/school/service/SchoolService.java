@@ -18,7 +18,12 @@ public class SchoolService {
     @Autowired
     private CourseRepository courseRepo;
 
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder encoder;
+
     public void saveUser(Student student) {
+        student.setId(0);
+        student.storeHash(encoder.encode(student.getPassword()));
         repo.save(student);
     }
 
@@ -46,9 +51,7 @@ public class SchoolService {
         repo.deleteById(id);
     }
 
-    public Optional<Student> authenticateStudent(String email, String password) {
-
-        return repo.findByEmailAndPassword(email, password);
-
+    public Optional<Student> findByEmail(String email) {
+        return repo.findByEmailIgnoreCase(email);
     }
 }

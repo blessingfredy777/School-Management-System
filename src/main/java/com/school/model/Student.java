@@ -23,6 +23,7 @@ public class Student {
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
     @Size(max = 254, message = "Email must be 254 characters or fewer")
+    @jakarta.persistence.Column(unique = true)
     private String email;
     @Pattern(regexp = "male|female", message = "Select one of the gender options shown")
     private String gender;
@@ -32,6 +33,18 @@ public class Student {
     @Pattern(regexp = "(?=.*\\S).{8,255}", message = "Use 8–255 characters, including at least one non-space character")
     private String password;
     private String imagePath;
+
+    @jakarta.persistence.Column(columnDefinition = "boolean default false", nullable = false)
+    private boolean passwordHashed;
+
+    public boolean isPasswordHashed() {
+        return passwordHashed;
+    }
+
+    public void storeHash(String hash) {
+        password = hash;
+        passwordHashed = true;
+    }
 
     public int getId() {
         return id;
