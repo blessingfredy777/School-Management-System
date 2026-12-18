@@ -3,6 +3,7 @@ package com.school.controller;
 import com.school.model.Course;
 import com.school.model.Student;
 import com.school.service.SchoolService;
+import com.school.service.StudentPhotoService;
 
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,23 +13,17 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.IOException;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.UUID;
 
 @Controller
 public class SchoolController {
 
     @Autowired
     private SchoolService service;
+
+    @Autowired
+    private StudentPhotoService photos;
 
     @GetMapping("/")
     public String index(Model model) {
@@ -51,61 +46,19 @@ public class SchoolController {
         if (student.getPassword() != null && student.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             binding.rejectValue("password", "password.length", "Password must fit within 72 UTF-8 bytes");
         }
-        String extension = null;
-        if (image == null || image.isEmpty()) {
-            binding.rejectValue("imagePath", "image.required", "Image is required");
-        } else {
-            extension = photoExtension(image);
-            if (extension == null) {
-                binding.rejectValue("imagePath", "image.invalid", "Choose a valid JPEG or PNG photo up to 4096 × 4096 pixels");
-            }
-        }
         List<Course> courses = service.findAll();
         if (!binding.hasFieldErrors("course") && courses.stream()
                 .noneMatch(course -> student.getCourse().equals(course.getCo_name()))) {
             binding.rejectValue("course", "course.unavailable", "Select an available course");
         }
+        photos.savePhoto(student, image, binding);
         if (binding.hasErrors()) {
             model.addAttribute("course", courses);
             return "school_form";
         }
 
-        Path uploadPath = Paths.get("uploads").toAbsolutePath();
-        Files.createDirectories(uploadPath);
-
-        String fileName = UUID.randomUUID() + extension;
-        try (var input = image.getInputStream()) {
-            Files.copy(input, uploadPath.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
-        }
-        student.setImagePath("/uploads/" + fileName);
         service.saveUser(student);
         return "redirect:/login?registered";
-    }
-
-    private String photoExtension(MultipartFile image) {
-        try (var stream = image.getInputStream(); var input = new MemoryCacheImageInputStream(stream)) {
-            var readers = ImageIO.getImageReaders(input);
-            if (!readers.hasNext()) {
-                return null;
-            }
-            ImageReader reader = readers.next();
-            try {
-                String extension = switch (reader.getFormatName()) {
-                    case "JPEG" -> ".jpg";
-                    case "png" -> ".png";
-                    default -> null;
-                };
-                reader.setInput(input);
-                if (extension == null || reader.getWidth(0) > 4096 || reader.getHeight(0) > 4096) {
-                    return null;
-                }
-                return reader.read(0) == null ? null : extension;
-            } finally {
-                reader.dispose();
-            }
-        } catch (IOException e) {
-            return null;
-        }
     }
 
     @GetMapping("/addcourse")
@@ -142,53 +95,30 @@ public class SchoolController {
 
     @PostMapping("/updateStudent")
     public String updateStudent(
-            @ModelAttribute Student student,
-            @RequestParam("image") MultipartFile image)
-            throws IOException {
+            @ModelAttribute Student student, BindingResult binding,
+            @RequestParam(value = "image", required = false) MultipartFile image,
+            Model model) throws IOException {
 
-        // Get existing student details
-        Student existingStudent =
-                service.getStudentById(student.getId()).orElse(null);
-
+        Student existingStudent = service.getStudentById(student.getId()).orElse(null);
         if (existingStudent == null) {
             return "redirect:/list";
         }
 
-        // Update normal details
+        if (image != null && !image.isEmpty()) {
+            photos.savePhoto(existingStudent, image, binding);
+        }
+        if (binding.hasErrors()) {
+            student.setImagePath(existingStudent.getImagePath());
+            model.addAttribute("course", service.findAll());
+            return "edit-student";
+        }
+
         existingStudent.setFirstName(student.getFirstName());
         existingStudent.setLastName(student.getLastName());
         existingStudent.setEmail(student.getEmail());
         existingStudent.setGender(student.getGender());
         existingStudent.setCourse(student.getCourse());
 
-        // Check whether a new image is selected
-        if (!image.isEmpty()) {
-
-            Path uploadPath = Paths.get("uploads").toAbsolutePath();
-
-            Files.createDirectories(uploadPath);
-
-            String originalName = image.getOriginalFilename();
-
-            String extension = "";
-
-            if (originalName != null && originalName.contains(".")) {
-                extension = originalName.substring(
-                        originalName.lastIndexOf("."));
-            }
-
-            String fileName = UUID.randomUUID() + extension;
-
-            Path filePath = uploadPath.resolve(fileName);
-
-            Files.copy(image.getInputStream(), filePath,
-                    StandardCopyOption.REPLACE_EXISTING);
-
-            // Update image path
-            existingStudent.setImagePath("/uploads/" + fileName);
-        }
-
-        // Save updated student
         service.updateStudent(existingStudent);
 
         return "redirect:/list";

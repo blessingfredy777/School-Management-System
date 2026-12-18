@@ -26,7 +26,10 @@
     </fieldset>
     <div class="wide photo">
         <img th:if="${!#strings.isEmpty(student.imagePath)}" th:src="@{${student.imagePath}}" alt="Current photo">
-        <label>Replace photo <small>(optional)</small><input type="file" name="image" accept="image/jpeg,image/png"></label>
+        <label>Replace photo <small>(optional)</small>
+            <input type="file" name="image" accept="image/jpeg,image/png">
+            <span class="error" role="alert" th:errors="*{imagePath}"></span>
+        </label>
     </div>
     <div class="wide actions"><a th:href="@{/list}">Cancel</a><button>Save changes</button></div>
 </form>
